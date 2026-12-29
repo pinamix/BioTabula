@@ -1,0 +1,15 @@
+BIOTABULA @VER@ PARA LINUX (64 y 32 bits, y procesadores ARM)
+
+En Ubuntu, Debian o Mint puede instalar el archivo .deb con doble clic.
+En cualquier distribución, con este paquete:
+
+1. Extraiga la carpeta y abra un terminal en ella.
+2. Escriba:   ./instalar.sh
+   No necesita permisos de administrador. Aparecerá en el menú de aplicaciones.
+3. Para quitarlo:   ./instalar.sh --quitar
+
+Sin instalar, también se abre con:   ./biotabula
+
+Usa una ventana propia si hay Chrome, Chromium, Edge, Brave o Vivaldi. Si no,
+se abre en el navegador predeterminado, por ejemplo Firefox.
+Funciona sin conexión y los datos no salen del ordenador.

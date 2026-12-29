@@ -1,0 +1,17 @@
+BIOTABULA @VER@ PARA WINDOWS (7, 8, 10 y 11; 32 y 64 bits)
+
+Este paquete es la versión portátil: no se instala y puede ir en una memoria USB.
+Si prefiere instalarlo, use BioTabula-Instalador-Windows.msi.
+
+1. Extraiga la carpeta del zip (botón derecho > Extraer todo).
+2. Abra BioTabula-64.exe. Si Windows dice que no es compatible, abra
+   BioTabula-32.exe, que funciona en todos los Windows.
+3. La primera vez Windows puede mostrar "Windows protegió su PC", porque
+   el programa no lleva un certificado de editor de pago.
+   Pulse "Más información" y después "Ejecutar de todas formas".
+
+Se abre en una ventana propia con Microsoft Edge, Chrome o Brave. Si no hay
+ninguno, usa el navegador predeterminado. En Windows 7 y 8 conviene Chrome o
+Firefox: Internet Explorer no sirve.
+
+Funciona sin conexión a Internet y los datos no salen del ordenador.

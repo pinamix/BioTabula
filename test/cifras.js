@@ -1,0 +1,11 @@
+// Cifras de los ejemplos sin datos, calculadas con las bases reales
+process.chdir(__dirname);global.S=require('../src/stats.js');global.IO=require('../src/io.js');global.X=require('../src/expr.js');const K=require('../src/core.js');const{baseReal}=require('../src/bases.js');
+const col=(k,n,f=()=>1)=>{const d=baseReal(k),j=d.vars.findIndex(v=>v.name===n),o=r=>Object.fromEntries(d.vars.map((v,i)=>[v.name,r[i]]));return d.rows.filter(r=>f(o(r))&&r[j]!=null).map(r=>r[j]);};
+const st=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return[a.length,m,Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))].map(z=>+z.toFixed(3));};
+const cor=(k,a,b,f=()=>1)=>{const d=baseReal(k),J=[a,b].map(n=>d.vars.findIndex(v=>v.name===n)),o=r=>Object.fromEntries(d.vars.map((v,i)=>[v.name,r[i]]));const R=d.rows.filter(r=>f(o(r))&&J.every(j=>r[j]!=null)),x=R.map(r=>r[J[0]]),y=R.map(r=>r[J[1]]),[n,mx,sx]=st(x),[,my,sy]=st(y);return[n,x.reduce((s,q,i)=>s+(q-mx)*(y[i]-my),0)/(n-1)/sx/sy];};
+console.log('sueño',st(col('nhanes','sueno')),'pas',st(col('nhanes','pas')));for(const f of[0,1])console.log('peso nac fuma',f,st(col('bajopeso','peso_nac',r=>r.fuma===f)));console.log('todos',st(col('bajopeso','peso_nac')));
+for(const g of[1,2])console.log('indo',g,st(col('indo','pancreatitis',r=>r.grupo===g)),col('indo','pancreatitis',r=>r.grupo===g).filter(x=>x).length);for(const g of[1,2]){const a=col('strep','mejoria',r=>r.grupo===g);console.log('strep',g,a.length,a.filter(x=>x).length);}
+{const a=col('nhanes','fumador');console.log('fumador',a.length,a.filter(x=>x).length);}
+{const d=baseReal('nhanes'),a=d.vars.findIndex(v=>v.name==='pas_1'),b=d.vars.findIndex(v=>v.name==='pas_3');console.log('dif 1-3',st(d.rows.filter(r=>r[a]!=null&&r[b]!=null).map(r=>r[a]-r[b])));}
+for(const s of[1,2])console.log('r edad-pas',s,cor('nhanes','edad','pas',r=>r.sexo===s));console.log('r imc-pas',cor('nhanes','imc','pas'));for(const t of[1,2,3])console.log('imc tabaco',t,st(col('nhanes','imc',r=>r.tabaco===t)));
+for(const t of[1,0]){const a=col('coronaria','coronaria',r=>r.tipo_a===t),z=col('coronaria','dias',r=>r.tipo_a===t);console.log('tipoA',t,a.length,a.filter(x=>x).length,'personas-año',z.reduce((x,y)=>x+y,0)/365.25);}

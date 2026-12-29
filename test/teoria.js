@@ -1,0 +1,6 @@
+// Comprueba la teoría y los anexos: fórmulas, tablas, símbolos sueltos y enunciados vacíos
+const{TEORIA,rico,mat,FIG}=require('../src/teoria.js');require('../src/anexos.js');
+let n={},bad=0;const V=(b,id)=>{const s=z=>{if((z.split('$').length)%2===0){bad++;console.log('impar $',id,z.slice(0,80));}try{rico(z)}catch(e){bad++;console.log(id,e.message,z.slice(0,100))}if(/\\[a-zA-Z{]/.test(z.split('$').filter((_,i)=>i%2===0).join('')))console.log('barra fuera',id,z.slice(0,100));const t=z.split('$').filter((_,i)=>i%2===0).join('');if(/[_^]\{|_[a-z0-9]\b/.test(t))console.log('sub fuera',id,t.slice(0,120))};
+if(typeof b==='string')s(b);else if(b.f){try{mat(b.f)}catch(e){bad++;console.log(id,e.message,b.f)}}else if(b.en){n[b.en]=(n[b.en]||0)+1;if(b.ti)s(b.ti);if(!b.b.length)console.log('vacío',id,b.ti);b.b.forEach(x=>V(x,id))}else if(b.l)b.l.forEach(s);else if(b.t){[b.t[0],...b.t[1]].flat().forEach(s);const k=b.t[0].length;b.t[1].forEach(r=>{if(r.length!==k){bad++;console.log('tabla',id,k,r)}})}else if(b.ej||b.ojo||b.h||b.pie)s(b.ej||b.ojo||b.h||b.pie);if(b.fig&&!FIG[b.fig])console.log('fig',b.fig)};
+require('../src/formal.js');for(const k in FORMAL)V({t:[['a','b'],FORMAL[k]]},'formal '+k);
+for(const[g,L]of TEORIA)for(const[id,t,B]of L)B.forEach(b=>V(b,id));console.log('formulaciones',Object.keys(FORMAL).length,n,'errores',bad,TEORIA.flatMap(g=>g[1]).length);

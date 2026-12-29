@@ -1,0 +1,13 @@
+BIOTABULA @VER@ PARA MAC (macOS 13 o posterior, Apple Silicon e Intel)
+
+1. Descomprima el zip y arrastre BioTabula a la carpeta Aplicaciones.
+2. Doble clic en BioTabula. La primera vez macOS lo bloqueará, porque
+   el programa no lleva un certificado de desarrollador de Apple.
+3. Abra Ajustes del Sistema > Privacidad y seguridad, baje hasta el aviso
+   sobre BioTabula y pulse "Abrir igualmente". Sólo hay que hacerlo una vez.
+
+Se abre en una ventana propia si tiene Chrome o Edge; si no, en una pestaña
+de su navegador. Funciona sin conexión y los datos no salen del ordenador.
+
+Bases de datos reales: Archivo > Bases de datos reales. Cada una conserva la
+licencia y la cita que figuran en su ficha.

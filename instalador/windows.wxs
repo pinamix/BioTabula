@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Instalador de BioTabula para el usuario actual: Windows 7 o posterior, 32 y 64 bits. No pide permisos de administrador.
+     Lo instala y lo desinstala Windows Installer. Se compila con wixl (msitools). -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="BioTabula" Language="3082" Codepage="1252" Version="$(var.VER)" Manufacturer="José Aurelio Pina Romero" UpgradeCode="7C0B6E0A-2F5B-4E0C-9B7E-5A1D3C8F4B16">
+    <Package InstallerVersion="301" Compressed="yes" InstallScope="perUser" Languages="3082" SummaryCodepage="1252" Description="BioTabula, análisis estadístico para ciencias de la salud" Comments="Programa libre y sin conexión. ja.pinaromero@edu.gva.es, www.pinae.es" Manufacturer="José Aurelio Pina Romero"/>
+    <MajorUpgrade DowngradeErrorMessage="Ya hay instalada una versión más reciente de BioTabula."/>
+    <Media Id="1" Cabinet="biotabula.cab" EmbedCab="yes"/>
+    <Icon Id="app.ico" SourceFile="../app/app.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="app.ico"/>
+    <Property Id="ARPURLINFOABOUT" Value="https://www.pinae.es"/>
+    <Property Id="ARPCONTACT" Value="José Aurelio Pina Romero, ja.pinaromero@edu.gva.es"/>
+    <Property Id="ARPNOMODIFY" Value="1"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="Programas" Name="Programs">
+          <Directory Id="INSTALLDIR" Name="BioTabula">
+            <Component Id="Programa64" Guid="3E7A5D10-6C1B-4B0E-8E53-0B0B7D9B6401"><File Id="exe64" Name="BioTabula.exe" Source="../out/win/BioTabula-64.exe"/><RegistryValue Root="HKCU" Key="Software\BioTabula" Name="Programa64" Type="integer" Value="1" KeyPath="yes"/></Component>
+            <Component Id="Programa32" Guid="3E7A5D10-6C1B-4B0E-8E53-0B0B7D9B3201"><File Id="exe32" Name="BioTabula.exe" Source="../out/win/BioTabula-32.exe"/><RegistryValue Root="HKCU" Key="Software\BioTabula" Name="Programa32" Type="integer" Value="1" KeyPath="yes"/></Component>
+            <Component Id="Documentos" Guid="3E7A5D10-6C1B-4B0E-8E53-0B0B7D9BD0C1">
+              <File Id="ayudahtml" Name="Ayuda de BioTabula.html" Source="../out/Ayuda de BioTabula.html"/>
+              <File Id="ayudapdf" Name="Ayuda de BioTabula.pdf" Source="../out/Ayuda de BioTabula.pdf"/>
+              <File Id="licencia" Name="LICENSE" Source="../LICENSE"/>
+              <RemoveFolder Id="quitaInstall" Directory="INSTALLDIR" On="uninstall"/>
+              <RegistryValue Root="HKCU" Key="Software\BioTabula" Name="Documentos" Type="integer" Value="1" KeyPath="yes"/>
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="Menu" Name="BioTabula">
+          <Component Id="Accesos" Guid="3E7A5D10-6C1B-4B0E-8E53-0B0B7D9BACC1">
+            <Shortcut Id="lnk" Name="BioTabula" Target="[INSTALLDIR]BioTabula.exe" WorkingDirectory="INSTALLDIR" Icon="app.ico"/>
+            <Shortcut Id="lnkayuda" Name="Ayuda de BioTabula" Target="[INSTALLDIR]Ayuda de BioTabula.html"/>
+            <RemoveFolder Id="quitaMenu" Directory="Menu" On="uninstall"/>
+            <RegistryValue Root="HKCU" Key="Software\BioTabula" Name="Accesos" Type="integer" Value="1" KeyPath="yes"/>
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="DesktopFolder">
+        <Component Id="Escritorio" Guid="3E7A5D10-6C1B-4B0E-8E53-0B0B7D9BE5C1">
+          <Shortcut Id="lnkesc" Name="BioTabula" Target="[INSTALLDIR]BioTabula.exe" WorkingDirectory="INSTALLDIR" Icon="app.ico"/>
+          <RegistryValue Root="HKCU" Key="Software\BioTabula" Name="Escritorio" Type="integer" Value="1" KeyPath="yes"/>
+        </Component>
+      </Directory>
+    </Directory>
+    <Feature Id="Todo" Title="BioTabula" Level="1">
+      <ComponentRef Id="Programa64"/><ComponentRef Id="Programa32"/><ComponentRef Id="Documentos"/><ComponentRef Id="Accesos"/><ComponentRef Id="Escritorio"/>
+    </Feature>
+  </Product>
+</Wix>

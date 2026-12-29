@@ -1,0 +1,13 @@
+dist/
+out/
+app/BioTabula.html
+app/app.rc
+app/*.syso
+marca/*.png
+marca/*.svg
+marca/*.ico
+marca/*.icns
+__pycache__/
+datos/raw/
+datos/raw_es/*.csv
+datos/raw_es/*.txt

@@ -1,0 +1,29 @@
+suppressPackageStartupMessages({library(jsonlite);library(car);library(survival);library(MASS);library(nnet);library(psych);library(metafor);library(pwr);library(emmeans);library(pROC);library(lmerTest);library(vcd);library(exactRankTests);library(epiR)})
+d<-as.data.frame(fromJSON('/tmp/d.json'));J<-fromJSON('/tmp/js.json');R<-list();options(contrasts=c('contr.sum','contr.poly'));d$sx<-factor(d$sexo);d$tr<-factor(d$tratamiento)
+m<-lm(peso~edad+sx*tr,d);a<-Anova(m,type=3);R$glmF<-a[2:5,3];R$glmp<-a[2:5,4];e<-as.data.frame(suppressMessages(emmeans(m,'tr')))[1,];R$emm<-c(e$emmean,e$SE);R$pow<-pf(3.1,2,40,5,lower=F)
+Y<-as.matrix(d[,c('pas_antes','pas_despues','glucosa')]);mm<-lm(Y~tr,d);A<-Anova(mm,idata=data.frame(t=factor(1:3)),idesign=~t,type=3);s<-suppressWarnings(summary(A,multivariate=F));R$rmF<-s$univariate.tests[3:4,5];R$rmGG<-c(s$pval.adjustments[1,1],s$pval.adjustments[1,3],s$sphericity.tests[1,]);R$rmgp<-s$pval.adjustments[,2];R$rmB<-s$univariate.tests[2,5]
+g<-function(t,n)summary(manova(mm),test=t)$stats[1,2:3];R$man<-c(g('Pillai'),g('Wilks'),g('Hotelling-Lawley'),g('Roy'))
+q<-multinom(tr~edad+imc,d,trace=F,abstol=1e-15,reltol=1e-15,maxit=1000);R$mn<-c(t(coef(q)),logLik(q));R$mnse<-c(t(summary(q)$standard.errors))
+o<-polr(factor(cut(dolor,c(-1,3,5,99)))~edad+fumador,d,Hess=T,control=list(reltol=1e-15));R$ord<-c(o$zeta,o$coefficients,logLik(o));se<-sqrt(diag(vcov(o)));R$ordse<-c(se[3:4],se[1:2])
+gz<-function(f){k<-list(c(coef(f),logLik(f),deviance(f)),sqrt(diag(vcov(f))));k}
+C<-list(epsilon=1e-14,maxit=200);z<-gz(glm(cnt~edad+fumador,poisson,d,control=C));R$gz_poisson_cnt<-z[[1]];R$gs_poisson_cnt<-z[[2]];z<-glm(evento~edad+fumador+offset(log(meses)),poisson,d,control=C);z<-gz(z);R$gz_poisson_evento<-z[[1]];R$gs_poisson_evento<-z[[2]]
+nb<-glm.nb(cnt~edad+fumador,d,control=glm.control(epsilon=1e-12,maxit=200));z<-gz(nb);R$gz_nb_cnt<-z[[1]];R$gs_nb_cnt<-z[[2]];R$th<-nb$theta
+for(l in c('log','probit','cloglog')){z<-gz(glm(diabetes~edad+fumador,binomial(l),d,control=C,start=if(l=='log')c(-3,0,0)));R[[paste0('gz_',l,'_diabetes')]]<-z[[1]];R[[paste0('gs_',l,'_diabetes')]]<-z[[2]]}
+p<-glm(cnt~edad+fumador,poisson,d,control=C);X<-model.matrix(p);u<-(d$cnt-fitted(p));V<-vcov(p);R$rob<-sqrt(diag(V%*%base::crossprod(X*u)%*%V))
+cx<-coxph(Surv(meses,evento)~edad+fumador,d,ties='breslow',control=coxph.control(eps=1e-14));bh<-survfit(cx);bb<-summary(bh);R$cox<-c(coef(cx),sqrt(diag(vcov(cx))),rev(cx$loglik),cx$score,bb$surv[6]);cx<-coxph(Surv(meses,evento)~edad+fumador+strata(sexo),d,control=coxph.control(eps=1e-14));R$coxe<-c(coef(cx),cx$loglik[2])
+k<-summary(survfit(Surv(meses,evento)~1,d),rmean=max(d$meses))$table;R$km<-k[5:7]
+FF<-d[,c('edad','peso','imc','pas_antes','pas_despues','glucosa')];kk<-KMO(FF);b<-cortest.bartlett(cor(FF),nrow(FF));e<-eigen(cor(FF));pc<-principal(FF,2,rotate='varimax');R$fa<-c(kk$MSA,b$chisq,e$values,pc$communality);L<-principal(FF,2,rotate='none')$loadings[];vv<-varimax(L,normalize=T,eps=1e-14)$loadings[];vv<-vv[,order(-colSums(vv^2))];R$rot<-abs(c(t(vv)));R$msa<-kk$MSAi
+R$paf<-abs(c(fa(d[,c('pas_antes','pas_despues','edad','glucosa')],1,fm='pa',max.iter=1000,min.err=1e-9)$loadings))
+dd<-dist(d[,c('edad','imc')])^2;for(l in list(c('ward','ward.D'),c('avg','average'),c('single','single'),c('comp','complete'))){h<-hclust(dd,l[2]);R[[paste0('hc_',l[1])]]<-h$height;if(l[1]!='single')R[[paste0('cut_',l[1])]]<-cutree(h,4)}
+kmm<-kmeans(d[,c('edad','imc')],matrix(J$kmc,3,byrow=T),algorithm='Lloyd',iter.max=200);R$kmw<-kmm$tot.withinss
+ld<-lda(tr~edad+imc+glucosa,d,prior=rep(1/3,3));Z<-d[,c('edad','imc','glucosa')];W<-base::crossprod(resid(lm(as.matrix(Z)~tr,d)));Z<-as.matrix(sapply(Z,as.numeric));B<-base::crossprod(sweep(Z,2,colMeans(Z)))-W;R$lda<-sort(Re(eigen(solve(W)%*%B)$values),decreasing=T)[1:2];R$ldaacc<-c(sum(predict(ld)$class==d$tr),sum(lda(tr~edad+imc+glucosa,d,prior=rep(1/3,3),CV=T)$class==d$tr))
+ev<-eigen(solve(W)%*%B);cf<-Re(ev$vectors[,1:2]);cf<-apply(cf,2,function(v)v/sqrt(c(t(v)%*%W%*%v)/(nrow(d)-3)));R$ldac<-abs(c(cf))
+i<-ICC(Y,lmer=F)$results;o<-c(1,4,2,5,3,6);R$icc<-c(t(as.matrix(i[o,c(2,7,8)])))
+M<-matrix(c(20,5,1,3,15,4,2,3,10),3,byrow=T);K1<-Kappa(as.table(M),weights='Equal-Spacing');K2<-Kappa(as.table(M),weights='Fleiss-Cohen');R$wk<-c(K1$Weighted,K2$Weighted);cc<-epi.ccc(d$pas_antes,d$pas_despues,ci='z-transform');R$lin<-unlist(cc$rho.c)
+T3<-aperm(array(J$TT,c(2,2,3)),c(2,1,3));mt<-mantelhaen.test(T3);R$mh<-c(mt$estimate,mt$conf.int,mt$statistic,epi.2by2(aperm(T3,c(1,2,3)),method='cohort.count')$massoc.detail$wOR.homog$test.statistic[1])
+w<-wilcox.exact(d$pas_antes[1:15],d$pas_despues[1:15],paired=T);R$wx<-w$p.value
+yi<-c(.1,.3,.35,.65,.45,.15);vi<-c(.03,.03,.05,.01,.05,.02);fe<-rma(yi,vi,method='FE');for(l in c('REML','DL')){r<-rma(yi,vi,method=l,control=list(threshold=1e-12,maxiter=10000));R[[paste0('me_',tolower(l))]]<-c(fe$b,r$b,r$se,r$QE,r$tau2,r$I2/100)};eg<-regtest(yi,vi,model='lm');R$eg<-c(eg$zval,eg$pval)
+d$pm<-d$peso+d$cl*2;lm1<-lmer(pm~edad+tr+(1|cl),d);an<-anova(lm1,type=3);v<-as.data.frame(VarCorr(lm1));R$lmm<-c(v$vcov[2],v$vcov[1],NA);R$lmmF<-an[,5];R$lmmdf<-an[,4]
+R$pw<-c(pwr.t.test(30,.5)$power,pwr.t.test(30,.5,alternative='greater')$power,pwr.t.test(25,.4,type='one.sample')$power,pwr.anova.test(4,20,.25)$power,pwr.r.test(50,.3)$power);R$pwn<-ceiling(pwr.t.test(d=.5,power=.8)$n)
+rt<-roc.test(roc(d$diabetes,d$glucosa,quiet=T),roc(d$diabetes,d$imc,quiet=T));R$rocc<-c(rt$estimate[1]-rt$estimate[2],rt$statistic)
+for(n in names(J)){if(is.null(R[[n]])){cat('sin ref:',n,signif(J[[n]][1:min(4,length(J[[n]]))],6),'\n');next};x<-as.numeric(unlist(J[[n]]));y<-as.numeric(unlist(R[[n]]));if(length(x)!=length(y)){cat('LONG',n,length(x),length(y),'\n   js',signif(x,6),'\n   R ',signif(y,6),'\n');next};r<-abs(x-y)/pmax(1e-3,abs(y));if(any(r>2e-4,na.rm=T))cat('DIF',n,'\n   js',signif(x[1:min(14,length(x))],7),'\n   R ',signif(y[1:min(14,length(y))],7),'\n') else cat('ok',n,'\n')}

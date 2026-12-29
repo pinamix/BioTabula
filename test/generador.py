@@ -1,0 +1,36 @@
+# Generador de gráficos: cifras frente a pandas, todos los tipos con paneles y en horizontal, y el cuadro de diálogo con el ratón
+import os,re,json,numpy as np,pandas as pd
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);g=b.new_context(viewport=dict(width=1366,height=768),accept_downloads=True).new_page();g.set_default_timeout(6000);E=[];F=[]
+  g.on('pageerror',lambda e:E.append(str(e)));g.on('console',lambda m:E.append(m.text) if m.type=='error' else None);g.on('dialog',lambda d:d.accept());g.goto('file://'+os.getcwd()+'/dist/BioTabula.html')
+  g.evaluate("""()=>{load(baseReal('regicor'),'r');labels=true;window.mk=(o,w)=>{const v={...defaults(GB.P),...(GB.TIP[o.t].d||{}),...o};return GB.svg(GB.limpia(v),makeCtx(activeCases()),w||'t');}}""")
+  D=pd.DataFrame(g.evaluate("ds.rows"),columns=g.evaluate("ds.vars.map(v=>v.name)"));L={v:{str(a):l for a,l in q} for v,q in g.evaluate("ds.vars.map(v=>[v.name,v.labels])")};lb=lambda v,x:L[v].get(str(int(x)),str(x))
+  nu=lambda s:float(s.replace(',','.'))
+  def ti(o): return {re.sub('&[a-z]+;','',a):nu(b) for a,b in re.findall(r'<title>([^<]*): ([\d,.-]+)</title>',g.evaluate("o=>mk(o)",o))}
+  def cmp(nom,got,ref,tol=.0051):
+    ref={re.sub('[<>]','',k):v for k,v in ref.items() if v==v}
+    ok=set(got)==set(ref) and all(abs(got[k]-ref[k])<=tol for k in ref);print('OK ' if ok else 'FALLA',nom,len(ref));None if ok else (F.append(nom),print(got,ref))
+  one=lambda s:{lb('tabaco',k):v for k,v in s.items()};two=lambda s:{f"{lb('tabaco',a)} · {lb('sexo',c)}":v for (a,c),v in s.items()}
+  G_=D.dropna(subset=['tabaco']);cmp('recuento',ti(dict(t='bar',x=['tabaco'])),one(G_.groupby('tabaco').size()));cmp('porcentaje',ti(dict(t='bar',x=['tabaco'],s='pc')),one(G_.groupby('tabaco').size()/len(G_)*100),.051)
+  I=D.dropna(subset=['tabaco','imc']);
+  for s,f in dict(m='mean',md='median',sum='sum',min='min',max='max',sd='std').items(): cmp('barras '+s,ti(dict(t='bar',x=['tabaco'],y=['imc'],s=s)),one(I.groupby('tabaco').imc.agg(f)));cmp('líneas '+s,ti(dict(t='linem',x=['tabaco'],y=['imc'],g=['sexo'],s=s)),two(D.dropna(subset=['tabaco','imc','sexo']).groupby(['tabaco','sexo']).imc.agg(f)))
+  H=D.dropna(subset=['tabaco','sexo']);n=H.groupby(['tabaco','sexo']).size();cmp('apiladas',ti(dict(t='bars',x=['tabaco'],g=['sexo'])),two(n));cmp('al 100 %',ti(dict(t='barp',x=['tabaco'],g=['sexo'])),two(n/n.groupby(level=0).transform('sum')*100),.051);cmp('agrupadas %',ti(dict(t='barg',x=['tabaco'],g=['sexo'],s='pc')),two(n/n.groupby(level=1).transform('sum')*100),.051)
+  Q=D.dropna(subset=['edad','imc']);sv=g.evaluate("mk({t:'sc',x:['edad'],y:['imc'],fit:'q'})");c=np.polyfit(Q.edad,Q.imc,2);r2=1-((Q.imc-np.polyval(c,Q.edad))**2).sum()/((Q.imc-Q.imc.mean())**2).sum();r=nu(re.search(r'R² = ([\d,]+)',sv).group(1));print('R² cuadrática',r,round(r2,3),'puntos',sv.count('<circle'),len(Q));F+=[] if abs(r-r2)<6e-4 and sv.count('<circle')==len(Q) else ['R2']
+  h=[nu(x) for x in re.findall(r'\): ([\d,]+)</title>',g.evaluate("mk({t:'hist',x:['edad'],p:['sexo']})"))];print('histograma con paneles suma',sum(h),D.dropna(subset=['edad','sexo']).shape[0]);F+=[] if sum(h)==D.dropna(subset=['edad','sexo']).shape[0] else ['hist']
+  R=g.evaluate("""()=>{const out=[],mal=[];for(const t in GB.TIP){const T=GB.TIP[t],nn=['sc','hist','pol','dot','pir'].includes(T.b),v={t,x:nn?['edad']:['tabaco'],y:['imc'],g:['sexo'],z:['pas'],c:[],p:['grupo_edad'],w:460,hh:330,tit:T.l,h:true,leg:'a',pal:'Daltonismo',lab:true,ord:'d'};if(T.b==='pir')v.y=['edad'];if(T.mu)v.y=['imc','edad','pas'];if(T.b==='hl'){v.y=['pas'];v.z=['pad'];}if(T.s&&!T.s.includes('m')&&v.y.length)v.s='n';if(t==='dual')v.y=[];try{const s=mk(v,t);if(/NaN|undefined|Infinity/.test(s))mal.push(t+': NaN');out.push(s);}catch(e){mal.push(t+': '+e.message);}}window.OUT=out;return mal;}""");print('paneles y horizontal:',R);F+=R
+  g2=b.new_page(viewport=dict(width=1500,height=1500));g2.set_content('<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#ccc">'+''.join(g.evaluate("OUT"))+'</div>');g2.evaluate("document.querySelectorAll('svg').forEach(s=>{s.setAttribute('width','100%');s.removeAttribute('height')})");g2.screenshot(path='/tmp/gp.png',full_page=True);g2.close()
+  for o in [dict(t='bar'),dict(t='bar',x=['tabaco'],s='m'),dict(t='bar',x=['id'] if 'id' in D else ['peso']),dict(t='pir',y=['edad'],g=['tabaco']),dict(t='sc',x=['edad'],y=['imc'],mn='50',mx='20'),dict(t='bar',x=['tabaco'],w=210,hh=150,p=['grupo_edad'])]: print('  mensaje:',g.evaluate("o=>{try{mk(o);return 'SIN AVISO'}catch(e){return e.message}}",o))
+  # cuadro de diálogo
+  g.click('#menu>.m>button:text-is("Gráficos")');g.wait_for_timeout(60);print(g.locator('#menu .m.open .it:visible').all_inner_texts());g.locator('#menu .m.open .it',has_text='Generador').click();g.wait_for_timeout(150);g.screenshot(path='/tmp/q0.png')
+  var=lambda n:g.locator(f'.gvl div[data-n="{n}"]');z=lambda k:g.locator(f'.gz[data-z="{k}"]')
+  var('tabaco').drag_to(z('x'));g.wait_for_timeout(150);assert z('x').inner_text().count('tabaco'),z('x').inner_text()
+  g.click('.gic[title="Barras agrupadas"]');var('sexo').click();z('g').click();g.wait_for_timeout(150);g.screenshot(path='/tmp/q1.png');var('imc').dblclick();g.wait_for_timeout(150);print('estadístico al poner Y:',g.locator('#i_s').input_value())
+  g.locator('.gfam div',has_text='Dispersión').click();g.click('.gic[title="Dispersión por grupos"]');g.wait_for_timeout(120);print('aviso tipo:',g.locator('.gpre').inner_text()[:80])
+  z('x').locator('button').click();var('edad').drag_to(z('x'));g.locator('#i_fit').select_option('s');g.locator('.gtabs button').nth(1).click();g.fill('#i_tit','IMC según la edad');g.fill('#i_pie','Fuente: REGICOR');g.wait_for_timeout(250);g.screenshot(path='/tmp/q2.png')
+  g.locator('.dlg .btn.p').click();g.wait_for_timeout(300);print('resultado',g.evaluate("[blocks.length,blocks[0].title,blocks[0].items[0].alt,blocks[0].syn]"));g.screenshot(path='/tmp/q3.png')
+  print('se repite:',g.evaluate("async()=>{const n=s=>s.replace(/p[a-z0-9]{3,6}0/g,'');const a=blocks[0].items[0].svg,t=textoSin(blocks);blocks=[];const r=await ejecutaSin(leeSin(t));return[n(blocks[0].items[0].svg)===n(a),r.F]}"))
+  g.evaluate("drawOut()");g.locator('.item svg').first.dblclick();g.wait_for_timeout(200);print('editor:',g.locator('.dlg legend').all_inner_texts());g.screenshot(path='/tmp/q4.png');g.keyboard.press('Escape')
+  # teclado, texto en zona numérica y ventana pequeña
+  g.evaluate("setView('data')");g.set_viewport_size(dict(width=1100,height=640));g.click('#menu>.m>button:text-is("Gráficos")');g.locator('#menu .m.open .it',has_text='Generador').click();g.wait_for_timeout(150);q=g.evaluate("()=>{const r=document.querySelector('.dlg').getBoundingClientRect();return[r.left>=0,r.right<=innerWidth,r.bottom<=innerHeight,document.querySelector('.dlg .bd').scrollWidth<=document.querySelector('.dlg .bd').clientWidth+1]}");print('cabe en 1100×640:',q);g.screenshot(path='/tmp/q5.png');g.locator('.dlg .btn',has_text='Restablecer').click();g.wait_for_timeout(100);print('restablecido:',g.evaluate("[mem.gen.t,mem.gen.x.length]"));g.keyboard.press('Escape')
+  print('FALLOS',F,'ERRORES',E)

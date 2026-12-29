@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=BioTabula
+GenericName=Análisis estadístico
+Comment=Estadística para ciencias de la salud
+Exec=biotabula
+Icon=biotabula
+Terminal=false
+Categories=Education;Science;Math;
+Keywords=estadística;bioestadística;datos;
+StartupWMClass=BioTabula
