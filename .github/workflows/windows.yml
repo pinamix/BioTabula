@@ -24,7 +24,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $b = (Get-ChildItem out/msix/*.msixbundle).FullName; Copy-Item $b prueba.msixbundle
           $c = New-SelfSignedCertificate -Type CodeSigningCert -Subject $env:EDITOR_ -CertStoreLocation Cert:\LocalMachine\My
-          Export-Certificate $c -FilePath c.cer | Out-Null; Import-Certificate c.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          Export-Certificate -Cert $c -FilePath c.cer | Out-Null; Import-Certificate -FilePath c.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
           & "$env:SDK/signtool.exe" sign /fd SHA256 /sm /sha1 $c.Thumbprint prueba.msixbundle
           Import-Module Appx -UseWindowsPowerShell -WarningAction Ignore
           Add-AppxPackage -Path "$PWD\prueba.msixbundle"
