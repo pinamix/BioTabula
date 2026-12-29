@@ -23,7 +23,7 @@ Los paquetes se descargan del apartado **Releases** de este repositorio.
 
 | Sistema | Archivo |
 |---|---|
-| Windows 7 o posterior, 32 y 64 bits | `BioTabula-Instalador-Windows.msi` |
+| Windows 7 o posterior, 32 y 64 bits | `BioTabula-Instalador-Windows.zip`, con el instalador .msi dentro |
 | Windows sin instalar | `BioTabula-Windows-portatil.zip` |
 | Mac, macOS 13 o posterior | `BioTabula-Mac.zip` |
 | Ubuntu, Debian y Mint | `BioTabula-Linux.deb` |
