@@ -1,5 +1,5 @@
 // La ayuda como libro: portada, contenido, partes, capítulos, secciones e índice alfabético
-const VERSION='1.17';
+const VERSION='1.18';
 const AUTOR={n:'José Aurelio Pina Romero',m:'ja.pinaromero@edu.gva.es',w:'www.pinae.es',u:'https://www.pinae.es'};
 const LIBRO_CSS=`:root{--n:#1b2a4e;--a:#1e4f91;--o:#f3b200;--g:#56627a;--l:#d3dcea;--s:"Source Serif 4",Georgia,"Times New Roman",serif;--h:"Atkinson Hyperlegible Next","Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:#1d2536;background:#fff;font:18px/1.62 var(--s)}a{color:var(--a);overflow-wrap:anywhere}

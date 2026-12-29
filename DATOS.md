@@ -287,6 +287,13 @@ Las bases de datos no se publican con la licencia del programa. Cada una conserv
 - **Origen y licencia:** Datos del ISCIII recogidos por el proyecto Escovid19data, con licencia CC BY 4.0.
 - **Cambios y avisos:** Cifras acumuladas en dos fechas: el final de la primera ola y el 27 de marzo de 2022, cuando cambió la vigilancia. Las tasas se han calculado con la población incluida en los datos y no están ajustadas por edad.
 
+### Secciones censales de España (Censo 2021)
+
+- **Cita:** Instituto Nacional de Estadística. Censo de Población y Viviendas 2021, indicadores por sección censal. Fuente: INE, www.ine.es.
+- **Fuente:** <https://www.ine.es/censos2021/C2021_Indicadores.csv>
+- **Origen y licencia:** Elaboración propia con datos extraídos del sitio web del INE, que permite reutilizarlos si se cita la fuente.
+- **Cambios y avisos:** Se han elegido 11 indicadores y se han pasado a porcentajes con un decimal. El porcentaje de hogares de una sola persona se ha calculado a partir de los hogares por tamaño. En 1363 secciones con pocos habitantes el INE sólo publica el número de personas. Los datos describen secciones, no personas. El código de la sección se guarda como número, sin el cero inicial.
+
 ### Municipios de la Comunitat Valenciana (padrón 2025)
 
 - **Cita:** Instituto Nacional de Estadística. Cifras oficiales de población de los municipios españoles, 2025. Fuente: INE, www.ine.es.

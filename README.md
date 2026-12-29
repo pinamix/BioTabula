@@ -5,13 +5,13 @@
 Programa de análisis estadístico en español para enseñar bioestadística. Funciona sin conexión y los datos no salen del ordenador.
 
 - 169 técnicas: descriptivos, comparación de medias, modelos lineales y mixtos, regresión logística y de Cox, pruebas no paramétricas, estadística bayesiana, series temporales, supervivencia, muestras complejas, imputación múltiple, metanálisis, tamaño muestral y otras.
-- Generador de gráficos y mapas por países, comunidades, provincias, municipios o secciones censales.
-- 48 bases de datos reales de salud, muchas de ellas microdatos con miles de casos, con su cita y su licencia. Se pueden abrir enteras o como muestra aleatoria.
+- Generador de gráficos y mapas por países, comunidades, provincias, municipios y las 36 669 secciones censales de España, incluidas en el programa.
+- 49 bases de datos reales de salud, muchas de ellas microdatos con miles de casos, con su cita y su licencia. Se pueden abrir enteras o como muestra aleatoria.
 - Lee y escribe .sav, Excel y CSV. También abre los archivos .xpt de SAS.
 - Abre datos desde una dirección de internet.
 - Genera, abre y repite la sintaxis de los análisis.
 - Editor de gráficos y tablas, y resultados en HTML, Word o PDF.
-- Ayuda en forma de libro de 759 páginas: teoría con definiciones, teoremas y demostraciones, un ejemplo resuelto para cada técnica, capturas de pantalla e índices con enlaces.
+- Ayuda en forma de libro de 761 páginas: teoría con definiciones, teoremas y demostraciones, un ejemplo resuelto para cada técnica, capturas de pantalla e índices con enlaces.
 
 ![Prueba T en el visor de resultados](imagenes/resultados.png)
 
@@ -85,7 +85,7 @@ Los cálculos se han contrastado con R. Aun así, el programa está pensado para
 
 - El **código** se publica con la licencia [GPL 3 o posterior](LICENSE).
 - Los **datos** conservan la licencia de su origen, que figura en [DATOS.md](DATOS.md).
-- La **cartografía** de España es del Instituto Geográfico Nacional (CC BY 4.0), a través de [es-atlas](https://github.com/martgnz/es-atlas) (MIT); la de los países, de Natural Earth (dominio público), a través de [world-atlas](https://github.com/topojson/world-atlas) (ISC). Los nombres de los países proceden de i18n-iso-countries (MIT). Las licencias están en `carto`, y `node carto/prepara.js` vuelve a generar `src/carto-datos.js`.
+- La **cartografía** de España es del Instituto Geográfico Nacional (CC BY 4.0), a través de [es-atlas](https://github.com/martgnz/es-atlas) (MIT); la de los países, de Natural Earth (dominio público), a través de [world-atlas](https://github.com/topojson/world-atlas) (ISC). La de las secciones censales es del Instituto Nacional de Estadística (www.ine.es), con los contornos simplificados; `carto/secciones.sh` vuelve a generar `src/carto-secc.js`. Los nombres de los países proceden de i18n-iso-countries (MIT). Las licencias están en `carto`, y `node carto/prepara.js` vuelve a generar `src/carto-datos.js`.
 - Las letras Atkinson Hyperlegible Next, del Braille Institute, [Source Serif 4](marca/LICENSE-SourceSerif.txt), de Adobe, y [STIX Two Math](marca/LICENSE-STIX.txt), usan la licencia [SIL Open Font](marca/LICENSE-Atkinson.txt).
 
 Autor: José Aurelio Pina Romero, <ja.pinaromero@edu.gva.es>, [www.pinae.es](https://www.pinae.es).

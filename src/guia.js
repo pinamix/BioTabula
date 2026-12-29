@@ -13,7 +13,7 @@ calcular:[[1,'v_calc','Transformar > Calcular variable. A la izquierda, el nombr
 recodificar:[[2,'v_recod','Primer paso: la variable original y el nombre de la nueva.'],[2,'v_reglas','Segundo paso: las reglas. Defina el valor antiguo y el nuevo, y pulse Añadir.']],
 agrupar:[[2,'v_visual','Agrupación visual de la edad con cortes en 45, 55 y 65 años, marcados en el histograma.'],[-1,'v_optima','Agrupación óptima de la edad según los antecedentes de hipertensión.']],
 fechas:[[1,'v_transf','Menú Transformar, con el asistente para fecha y hora.'],[-1,'v_edad','Tiempo entre dos fechas.']],
-carto:[[4,'d_mapa','Gráficos > Mapas. El botón «Abrir cartografía…» está arriba, a la izquierda.']],
+carto:[[3,'v_secc','Gráficos > Mapas, con las secciones censales de València y el porcentaje de hogares de una sola persona.'],[3,'v_seccr','Mapa por secciones censales que resulta al pulsar Aceptar.']],
 orden:[[2,'v_categ','Definir orden de categorías. A la derecha se ve el orden actual.'],[2,'v_orden','Para ordenar las filas de los datos, use Datos > Ordenar casos.']],
 conjuntos:[[3,'v_conj','Conjunto «enfermedades», formado por dos variables de sí o no.']],
 otras:[[1,'v_contar','Contar valores: cuántos factores de riesgo (hipertensión y tabaco) tiene cada persona.']],

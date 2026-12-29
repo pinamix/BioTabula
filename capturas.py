@@ -96,9 +96,11 @@ def ventanas(b,k,m):
     def v_util():abre();menu('Utilidades','Variables…');cuadro('v_util')
     def v_ver():abre();abierto('Ver');foto('v_ver')
     def v_dist():menu('Bioestadística','Calculadora de distribuciones');g.wait_for_timeout(200);cuadro('v_dist')
+    def v_secc():
+        g.set_viewport_size(dict(width=1366,height=790));abre('secciones');menu('Gráficos','Mapas');g.select_option('#v_m','secc');g.wait_for_selector('#v_mun');g.select_option('#v_terr','secc46');g.wait_for_timeout(900);g.select_option('#v_k','seccion');g.select_option('#v_terr','secc46');g.wait_for_timeout(900);g.select_option('#v_v','pct_solas');g.wait_for_timeout(900);guarda('v_secc',g.locator('.dlg').last.screenshot(animations='disabled'));g.locator('.dlg button',has_text='Aceptar').last.click();g.wait_for_timeout(900);guarda('v_seccr',g.locator('#out .item:has(svg)').first.screenshot(animations='disabled'));g.set_viewport_size(dict(width=1000,height=620))
     def v_ayuda():abre();g.evaluate("helpD('t2')");g.wait_for_timeout(300);foto('v_ayuda')
     j=-1
-    for f in(v_inicio,v_datos,v_menu,v_vars,v_etiq,v_perd,v_out,v_edgraf,v_edtab,v_ctx,v_guardar,v_sint,v_archivo,v_internet,v_guardacomo,v_bases,v_compl,v_muestra,v_sel,v_filtro,v_pond,v_segm,v_orden,v_calc,v_recod,v_reglas,v_visual,v_optima,v_transf,v_edad,v_contar,v_huecos,v_categ,v_conj,v_util,v_ver,v_dist,v_ayuda):
+    for f in(v_inicio,v_datos,v_menu,v_vars,v_etiq,v_perd,v_out,v_edgraf,v_edtab,v_ctx,v_guardar,v_sint,v_archivo,v_internet,v_guardacomo,v_bases,v_compl,v_muestra,v_sel,v_filtro,v_pond,v_segm,v_orden,v_calc,v_recod,v_reglas,v_visual,v_optima,v_transf,v_edad,v_contar,v_huecos,v_categ,v_conj,v_util,v_ver,v_dist,v_secc,v_ayuda):
         n=f.__name__;j+=1
         if j%m==k and quiero(n):
             try:f()
