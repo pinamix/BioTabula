@@ -1,7 +1,7 @@
 // ---------- editor de resultados
 let outU=[],outR=[],selK=null,clipK=null,copiando=false;
 const copiaB=()=>structuredClone(blocks);
-function outPush(){outU.push(copiaB());if(outU.length>40)outU.shift();outR=[];}
+function outPush(){if(/\.btab$/i.test(ds.name)&&!dirty){dirty=true;refresh();}outU.push(copiaB());if(outU.length>40)outU.shift();outR=[];}
 function outUndo(){if(!outU.length)return toast('No hay cambios que deshacer en los resultados.');outR.push(copiaB());blocks=outU.pop();selK=null;drawOut();}
 function outRedo(){if(!outR.length)return toast('No hay cambios que rehacer en los resultados.');outU.push(copiaB());blocks=outR.pop();selK=null;drawOut();}
 const itemSel=()=>{if(!selK)return null;const b=blocks.find(q=>q.id===selK.b);return b&&b.items[selK.k]?{b,k:selK.k,i:b.items[selK.k]}:null;};

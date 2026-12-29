@@ -5,13 +5,15 @@
 Programa de análisis estadístico en español para enseñar bioestadística. Funciona sin conexión y los datos no salen del ordenador.
 
 - 169 técnicas: descriptivos, comparación de medias, modelos lineales y mixtos, regresión logística y de Cox, pruebas no paramétricas, estadística bayesiana, series temporales, supervivencia, muestras complejas, imputación múltiple, metanálisis, tamaño muestral y otras.
+- Histogramas con los intervalos que se indiquen: amplitud e inicio, número, límites escritos o reglas de Sturges, Scott y Freedman-Diaconis.
 - Generador de gráficos y mapas por países, comunidades, provincias, municipios y las 36 669 secciones censales de España, incluidas en el programa.
 - 49 bases de datos reales de salud, muchas de ellas microdatos con miles de casos, con su cita y su licencia. Se pueden abrir enteras o como muestra aleatoria.
+- Guarda los datos y los resultados juntos en un archivo propio, .btab, cuyo formato se describe en [FORMATO.md](FORMATO.md).
 - Lee y escribe .sav, Excel y CSV. También abre los archivos .xpt de SAS.
 - Abre datos desde una dirección de internet.
 - Genera, abre y repite la sintaxis de los análisis.
 - Editor de gráficos y tablas, y resultados en HTML, Word o PDF.
-- Ayuda en forma de libro de 761 páginas: teoría con definiciones, teoremas y demostraciones, un ejemplo resuelto para cada técnica, capturas de pantalla e índices con enlaces.
+- Ayuda en forma de libro de 766 páginas: teoría con definiciones, teoremas y demostraciones, un ejemplo resuelto para cada técnica, capturas de pantalla e índices con enlaces.
 
 ![Prueba T en el visor de resultados](imagenes/resultados.png)
 

@@ -33,6 +33,10 @@
             <Shortcut Id="lnk" Name="BioTabula" Target="[INSTALLDIR]BioTabula.exe" WorkingDirectory="INSTALLDIR" Icon="app.ico"/>
             <Shortcut Id="lnkayuda" Name="Ayuda de BioTabula" Target="[INSTALLDIR]Ayuda de BioTabula.html"/>
             <RemoveFolder Id="quitaMenu" Directory="Menu" On="uninstall"/>
+            <RegistryValue Root="HKCU" Key="Software\Classes\.btab" Type="string" Value="BioTabula.Archivo"/>
+            <RegistryValue Root="HKCU" Key="Software\Classes\BioTabula.Archivo" Type="string" Value="Archivo de BioTabula"/>
+            <RegistryValue Root="HKCU" Key="Software\Classes\BioTabula.Archivo\DefaultIcon" Type="string" Value="[INSTALLDIR]BioTabula.exe,0"/>
+            <RegistryValue Root="HKCU" Key="Software\Classes\BioTabula.Archivo\shell\open\command" Type="string" Value="&quot;[INSTALLDIR]BioTabula.exe&quot; &quot;%1&quot;"/>
             <RegistryValue Root="HKCU" Key="Software\BioTabula" Name="Accesos" Type="integer" Value="1" KeyPath="yes"/>
           </Component>
         </Directory>

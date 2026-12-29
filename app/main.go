@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	neturl "net/url"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -24,6 +26,15 @@ func escucha() (net.Listener, error) {
 		}
 	}
 	return net.Listen("tcp", "127.0.0.1:0")
+}
+
+// abrible dice si un archivo es de los que lee BioTabula.
+func abrible(f string) bool {
+	switch strings.ToLower(filepath.Ext(f)) {
+	case ".btab", ".sav", ".zsav", ".xlsx", ".csv", ".xpt":
+		return true
+	}
+	return false
 }
 
 func main() {
@@ -47,6 +58,24 @@ func main() {
 		w.Write(page)
 	})
 	mux.HandleFunc("/bajar", bajar)
+	// Archivo que se ha abierto con doble clic: se entrega una sola vez a la ventana.
+	var entregado atomic.Bool
+	mux.HandleFunc("/abrir", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		if len(os.Args) < 2 || r.Header.Get("Sec-Fetch-Site") == "cross-site" || !abrible(os.Args[1]) || entregado.Swap(true) {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		b, err := os.ReadFile(os.Args[1])
+		if err != nil {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("X-Nombre", neturl.PathEscape(filepath.Base(os.Args[1])))
+		w.Write(b)
+	})
 	mux.HandleFunc("/vivo", func(w http.ResponseWriter, r *http.Request) {
 		f, ok := w.(http.Flusher)
 		if !ok {

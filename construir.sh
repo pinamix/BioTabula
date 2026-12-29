@@ -22,10 +22,10 @@ pon instalador/mac/BioTabula.app/Contents/Info.plist > $A/Contents/Info.plist; p
 # Windows
 pon instalador/windows-LEEME.txt | sed 's/$/\r/' > out/win/LEEME.txt; instalador/msi.sh $VER.0 out/BioTabula-Instalador-Windows.msi 2>/dev/null
 # Linux
-D=out/linux; cp instalador/linux/{biotabula,instalar.sh,biotabula.desktop} $D/; pon instalador/linux/LEEME.txt > $D/LEEME.txt; cp marca/i256.png $D/biotabula.png
+D=out/linux; cp instalador/linux/{biotabula,instalar.sh,biotabula.desktop,biotabula.xml} $D/; pon instalador/linux/LEEME.txt > $D/LEEME.txt; cp marca/i256.png $D/biotabula.png
 for d in win mac linux; do cp out/Ayuda\ de\ BioTabula.{html,pdf} LICENSE out/$d/; done
-B=$T/deb; mkdir -p $B/DEBIAN $B/usr/bin $B/usr/lib/biotabula $B/usr/share/applications $B/usr/share/icons/hicolor/256x256/apps $B/usr/share/doc/biotabula
-cp $D/biotabula-* $B/usr/lib/biotabula/; cp $D/biotabula $B/usr/bin/; cp $D/biotabula.desktop $B/usr/share/applications/; cp $D/biotabula.png $B/usr/share/icons/hicolor/256x256/apps/; cp $D/Ayuda* $B/usr/share/doc/biotabula/; cp LICENSE $B/usr/share/doc/biotabula/copyright
+B=$T/deb; mkdir -p $B/DEBIAN $B/usr/bin $B/usr/lib/biotabula $B/usr/share/applications $B/usr/share/mime/packages $B/usr/share/icons/hicolor/256x256/apps $B/usr/share/doc/biotabula
+cp $D/biotabula-* $B/usr/lib/biotabula/; cp $D/biotabula $B/usr/bin/; cp $D/biotabula.desktop $B/usr/share/applications/; cp $D/biotabula.xml $B/usr/share/mime/packages/; cp $D/biotabula.png $B/usr/share/icons/hicolor/256x256/apps/; cp $D/Ayuda* $B/usr/share/doc/biotabula/; cp LICENSE $B/usr/share/doc/biotabula/copyright
 chmod 755 $B/usr/bin/* $B/usr/lib/biotabula/*
 printf 'Package: biotabula\nVersion: %s\nArchitecture: all\nMaintainer: José Aurelio Pina Romero <ja.pinaromero@edu.gva.es>\nDepends: xdg-utils\nRecommends: chromium | google-chrome-stable | firefox\nSection: education\nPriority: optional\nHomepage: https://www.pinae.es\nDescription: Análisis estadístico para ciencias de la salud\n Programa en español para la docencia de bioestadística, con bases de datos\n reales, ayuda y ejemplos. Funciona sin conexión.\n' $VER > $B/DEBIAN/control
 dpkg-deb --root-owner-group --build $B out/BioTabula-Linux.deb >/dev/null

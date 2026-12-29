@@ -119,7 +119,16 @@ D[Histograma]: Sea una partición de la recta en intervalos $B_j = [a_j, a_{j+1}
 T[Error del histograma]: Si la densidad f tiene derivada continua y de cuadrado integrable, y todos los intervalos tienen amplitud h, el error cuadrático medio integrado cumple, cuando $h → 0$ y $n h → ∞$,
 += ECMI(h) = \frac{1}{n h} + \frac{h^2}{12} \int f'(x)^2 \, dx + \text{resto}
 + y es mínimo para $h^* = (\frac{6}{n \int f'(x)^2 \, dx})^{1/3}$.
-O: El primer sumando es la varianza y el segundo, el sesgo al cuadrado. Con intervalos muy estrechos predomina la varianza y con intervalos muy anchos, el sesgo. La amplitud óptima decrece como $n^{-1/3}$. La regla de Freedman-Diaconis la aproxima con $h = 2 \, RIC \, n^{-1/3}$.
+O: El primer sumando es la varianza y el segundo, el sesgo al cuadrado. Con intervalos muy estrechos predomina la varianza y con intervalos muy anchos, el sesgo.
+D[Reglas para elegir los intervalos]: Sean n el número de observaciones, s la desviación estándar y RIC el rango intercuartílico.
++ Regla de Sturges: $k = ⌈1 + \log_2 n⌉$ intervalos.
++ Regla de Scott: $h = 3,49 \, s \, n^{-1/3}$.
++ Regla de Freedman-Diaconis: $h = 2 \, RIC \, n^{-1/3}$.
+P[Origen de la regla de Scott]: Si f es la densidad normal con desviación estándar σ, la amplitud que minimiza el error es $h^* = (24 \sqrt{π})^{1/3} σ n^{-1/3} ≈ 3,49 σ n^{-1/3}$.
+M: Para la densidad normal, $\int f'(x)^2 \, dx = \frac{1}{4 \sqrt{π} σ^3}$. Al sustituir en $h^* = (\frac{6}{n \int f'(x)^2 \, dx})^{1/3}$ se obtiene $(\frac{24 \sqrt{π} σ^3}{n})^{1/3}$, y $(24 \sqrt{π})^{1/3} = 3,491$.
+O: La regla de Freedman-Diaconis sustituye s por el rango intercuartílico, y por eso le afectan poco los valores atípicos. BioTabula toma el número de intervalos que da cada regla y ajusta los límites a valores redondos.
+P[Curva normal sobre el histograma]: Con intervalos de amplitud h, la curva $n h φ(\frac{x - \bar{x}}{s}) / s$ encierra la misma área que las barras de frecuencias, $n h$. En porcentajes, el factor n se sustituye por 100; en la escala de densidad, $n h$ se sustituye por 1.
+M: El área de las barras es $\sum_j n_j h = n h$, y la integral de la densidad normal es 1.
 ## Diagrama de caja
 D[Valores atípicos]: Sean $Q_1$ y $Q_3$ los cuartiles y $RIC = Q_3 - Q_1$. Una observación es atípica si está fuera de $[Q_1 - 1,5 \, RIC, Q_3 + 1,5 \, RIC]$ y extrema si está fuera de $[Q_1 - 3 \, RIC, Q_3 + 3 \, RIC]$.
 ~caja|Elementos de un diagrama de caja. Los bigotes llegan hasta la última observación que no es atípica.

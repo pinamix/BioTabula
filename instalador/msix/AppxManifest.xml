@@ -13,6 +13,14 @@
       <uap:VisualElements DisplayName="BioTabula" Description="Estadística para ciencias de la salud, en español" BackgroundColor="#1e4f91" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" ShortName="BioTabula"/>
       </uap:VisualElements>
+      <Extensions>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="btab">
+            <uap:DisplayName>Archivo de BioTabula</uap:DisplayName>
+            <uap:SupportedFileTypes><uap:FileType>.btab</uap:FileType></uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+      </Extensions>
     </Application>
   </Applications>
   <Capabilities><rescap:Capability Name="runFullTrust"/></Capabilities>
