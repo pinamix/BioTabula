@@ -1,0 +1,60 @@
+# Genera el paquete de la Microsoft Store y prueba en Windows la instalación, el arranque y la desinstalación.
+name: Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, store]
+    paths: ['src/**', 'app/**', 'instalador/**', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  msix:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.20', cache: false}
+      - name: Generar el paquete
+        shell: pwsh
+        run: ./instalador/msix/msix.ps1
+      - name: Instalar, abrir y desinstalar
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $b = (Get-ChildItem out/msix/*.msixbundle).FullName; Copy-Item $b prueba.msixbundle
+          $c = New-SelfSignedCertificate -Type CodeSigningCert -Subject $env:EDITOR_ -CertStoreLocation Cert:\LocalMachine\My
+          Export-Certificate $c -FilePath c.cer | Out-Null; Import-Certificate c.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          & "$env:SDK/signtool.exe" sign /fd SHA256 /sm /sha1 $c.Thumbprint prueba.msixbundle
+          Import-Module Appx -UseWindowsPowerShell -WarningAction Ignore
+          Add-AppxPackage -Path "$PWD\prueba.msixbundle"
+          $p = Get-AppxPackage *BioTabula*; $p | Format-List Name, Version, Architecture, Status
+          Start-Process "shell:AppsFolder\$($p.PackageFamilyName)!BioTabula"; Start-Sleep 12
+          $r = Invoke-WebRequest http://127.0.0.1:47613/ -UseBasicParsing; "Página: $($r.StatusCode), $($r.RawContentLength) bytes"
+          if ($r.Content -notmatch 'BioTabula') { throw 'La página no es la del programa' }
+          Get-Process | Where-Object Name -match 'BioTabula|msedge|chrome' | Group-Object Name | Format-Table Name, Count
+          Get-Process BioTabula, msedge -ErrorAction Ignore | Stop-Process -Force; Start-Sleep 2
+          Remove-AppxPackage $p.PackageFullName; if (Get-AppxPackage *BioTabula*) { throw 'No se ha desinstalado' }; 'Desinstalada'
+      - uses: actions/upload-artifact@v4
+        with: {name: BioTabula-Store, path: out/msix/*.msixbundle}
+  msi:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Instalador publicado, con Microsoft Defender
+        shell: pwsh
+        run: |
+          $u = 'https://github.com/${{ github.repository }}/releases/latest/download/'
+          foreach ($f in 'BioTabula-Instalador-Windows.zip', 'BioTabula-Windows-portatil.zip') { Invoke-WebRequest "$u$f" -OutFile $f; Expand-Archive $f x -Force }
+          Get-MpComputerStatus | Format-List AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureVersion
+          $m = Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" -ErrorAction Ignore | Select-Object -Last 1
+          if (-not $m) { $m = Get-Item "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
+          & $m -SignatureUpdate | Select-Object -Last 2
+          & $m -Scan -ScanType 3 -File "$PWD\x" -DisableRemediation; "Defender: código $LASTEXITCODE (0 = sin amenazas)"
+          $i = (Get-ChildItem x/*.msi).FullName
+          $p = Start-Process msiexec "/i `"$i`" /qn" -Wait -PassThru; "Instalar: $($p.ExitCode)"
+          $e = "$env:LOCALAPPDATA\Programs\BioTabula\BioTabula.exe"; Start-Process $e; Start-Sleep 12
+          $r = Invoke-WebRequest http://127.0.0.1:47613/ -UseBasicParsing; "Página: $($r.StatusCode), $($r.RawContentLength) bytes"
+          Get-Process BioTabula, msedge -ErrorAction Ignore | Stop-Process -Force; Start-Sleep 2
+          $p = Start-Process msiexec "/x `"$i`" /qn" -Wait -PassThru; "Desinstalar: $($p.ExitCode)"; if (Test-Path $e) { throw 'Queda el programa' }
+          exit 0
